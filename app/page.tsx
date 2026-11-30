@@ -51,7 +51,7 @@ export default function Home() {
         >
           <Button
             component={Link}
-            href="/create"
+            href="/create-new"
             variant="contained"
             size="large"
           >
@@ -60,7 +60,7 @@ export default function Home() {
 
           <Button
             component={Link}
-            href="/trips"
+            href="/my-trips"
             variant="outlined"
             size="large"
           >
