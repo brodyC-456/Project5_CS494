@@ -17,6 +17,7 @@
     "@mui/material-nextjs": "^9.6.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "@vis.gl/react-google-maps": "^1.10.2",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"

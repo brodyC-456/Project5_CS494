@@ -1,15 +1,9 @@
+
 'use client'
 
-import { createContext, useContext, useState, ReactNode } from 'react'
+import { ReactNode } from 'react'
 import { ThemeProvider, CssBaseline, createTheme } from '@mui/material'
 import { Open_Sans } from 'next/font/google';
-
-
-// create a type for your props
-type ThemeContextProps = {
-    darkMode: boolean,
-    setDarkMode: (value: boolean) => void
-}
 
 const openSans = Open_Sans({
     weight: ['300', '400', '500', '600', '700'],
@@ -17,54 +11,114 @@ const openSans = Open_Sans({
     display: 'swap',
 });
 
-
-// create a context variable
-const ThemeContext = createContext<ThemeContextProps | undefined>(undefined)
-
-// create a context provider
-export function ThemeContextProvider(props: { children: ReactNode }) {
-    const [darkMode, setDarkMode] = useState<boolean>(true)
-
-    const theme = createTheme({
-        typography: {
-            fontFamily: openSans.style.fontFamily,
+const theme = createTheme({
+    palette: {
+        mode: "light",
+        primary: {
+            main: '#7b9669',
+            light: '#bac8b1',
+            dark: '#404e3b',
+            contrastText: '#ffffff',
         },
-        palette: {
-            mode: darkMode ? "dark" : "light",
-            primary: {
-                main: '#7b9669',
-                light: '#bac8b1',
-                dark: '#404e3b',
-                contrastText: '#ffffff',
+        secondary: {
+            main: '#6c8484',
+            light: '#bac8b1',
+            dark: '#404e3b',
+            contrastText: '#ffffff',
+        },
+        background: {
+            default: '#e6e6e6',
+            paper: '#ffffff',
+        },
+        text: {
+            primary: '#404e3b',
+            secondary: '#6c8484',
+        },
+    },
+    typography: {
+        fontFamily: openSans.style.fontFamily,
+    },
+    components: {
+        MuiCssBaseline: {
+            styleOverrides: {
+                body: {
+                    backgroundColor: '#e6e6e6',
+                },
             },
-            secondary: {
-                main: '#6c8484',
-                light: '#bac8b1',
-                dark: '#404e3b',
-                contrastText: '#ffffff',
+        },
+        MuiPaper: {
+            styleOverrides: {
+                root: {
+                    backgroundImage: 'none',
+                },
             },
-            background: {
-                default: darkMode ? '#404e3b' : '#e6e6e6',
-                paper: darkMode ? '#303b2d' : '#ffffff',
+        },
+        MuiTextField: {
+            defaultProps: {
+                variant: "outlined",
             },
-        }
-    });
+        },
+        MuiOutlinedInput: {
+            styleOverrides: {
+                root: {
+                    backgroundColor: '#7b9669',
+                    color: '#ffffff',
+                    '& .MuiOutlinedInput-notchedOutline': {
+                        borderColor: '#404e3b',
+                    },
+                    '&:hover .MuiOutlinedInput-notchedOutline': {
+                        borderColor: '#404e3b',
+                    },
+                    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                        borderColor: '#6c8484',
+                    },
+                },
+                input: {
+                    color: '#ffffff',
+                },
+            },
+        },
+        MuiInputLabel: {
+            styleOverrides: {
+                root: {
+                    color: '#ffffff',
+                    '&.Mui-focused': {
+                        color: '#404e3b',
+                    },
+                },
+            },
+        },
+        MuiButton: {
+            styleOverrides: {
+                root: {
+                    borderRadius: 8,
+                },
+                contained: {
+                    backgroundColor: '#404e3b',
+                    color: '#ffffff',
+                    '&:hover': {
+                        backgroundColor: '#6c8484',
+                    },
+                },
+                outlined: {
+                    backgroundColor: '#7b9669',
+                    color: '#ffffff',
+                    borderColor: '#404e3b',
+                    '&:hover': {
+                        backgroundColor: '#6c8484',
+                        borderColor: '#404e3b',
+                    },
+                },
+            },
+        },
+    },
+});
 
+export function ThemeContextProvider(props: { children: ReactNode }) {
     return (
-        <ThemeContext.Provider value={{ darkMode, setDarkMode }}>
-            <ThemeProvider theme={theme}>
-                <CssBaseline />
-                {props.children}
-            </ThemeProvider>
-        </ThemeContext.Provider>
+        <ThemeProvider theme={theme}>
+            <CssBaseline />
+            {props.children}
+        </ThemeProvider>
     )
-}
-
-// create a function to use the context
-export function useThemeContext() {
-    const context = useContext(ThemeContext)
-    if (!context) {
-        throw new Error('useThemeContext must be used within a ThemeContextProvider')
-    }
-    return context
 }
