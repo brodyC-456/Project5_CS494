@@ -1,23 +1,26 @@
 'use client'
 
-import { Box, Button, TextField, Typography, Paper } from "@mui/material";
-import { useState } from "react";
-import Navbar from "@/components/navbar";
-import { RouteResult } from "@/types/RouteResult";
+import { Box, Button, TextField, Typography, Paper } from "@mui/material"
+import { useState } from "react"
+import Navbar from "@/components/navbar"
+import { RouteResult } from "@/types/RouteResult"
+import RouteMap from "@/components/map"
 
 
 export default function Home() {
 
-    const [locations, setLocations] = useState<string[]>([]);
-    const [text, setText] = useState<string>("");
+    const [locations, setLocations] = useState<string[]>([])
+    const [text, setText] = useState<string>("")
+    const [error, setError] = useState<string>("")
+    const [encodedPolyline, setEncodedPolyline] = useState<string>("")
 
 
 
     const handleSubmit = (event: any) => {
         event.preventDefault();
 
-        setLocations([...locations, text]);
-        setText('');
+        setLocations([...locations, text])
+        setText('')
     };
 
     const calculateRoute = async () => {
@@ -36,58 +39,90 @@ export default function Home() {
             })
         })
 
-        const data: RouteResult = await response.json();
-        console.log(data);
 
+        const data: RouteResult = await response.json()
+        if (!response.ok) {
+            setError("Failed to Calculate Route.")
+            return
+        }
+
+        const polyline = data.routes?.[0]?.polyline?.encodedPolyline
+        if (!polyline) {
+            setError("Google Maps couldn't find a route for those locations.");
+            return;
+        }
+        
+        setEncodedPolyline(polyline)
+        setError("Successfully Created Route.")
     }
+
+    function deleteLocation(index: number) {
+        setLocations(locations.filter((_, i) => i !== index))
+    }
+
 
     return (
         <main>
-            <Navbar/>
+            <Navbar />
 
-            <Box sx={{ padding: 2 }}>
-                <Box
-                    component="form"
-                    onSubmit={handleSubmit}
-                    sx={{ display: "flex", gap: 1, alignItems: "center" }}
-                >
-                    <TextField
-                        label="Enter Location!"
-                        variant="outlined"
-                        size="small"
-                        value={text}
-                        onChange={(e) => setText(e.target.value)}
-                        required
-                    />
-                    <Button type="submit" variant="contained">
-                        Submit
-                    </Button>
-                </Box>
-
-                <Typography variant="h6" sx={{ mt: 1 }}>
-                    Input must be in the format "City, State"
-                </Typography>
-
-                <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
-                    {locations.map((location, index) => (
-                        <Paper key={index} elevation={2} sx={{p: 2, borderRadius: 2, width: "25%"}}>
-                            <Typography>
-                                {index + 1}. {location}
-                            </Typography>
-                        </Paper>
-                    ))}
-                </Box>
-
-                <Box sx={{ mt: 2 }}>
-                    <Button
-                        type="button"
-                        variant="outlined"
-                        onClick={calculateRoute}
-                        disabled={locations.length < 2}
+            <Box sx={{ padding: 2, display: 'flex' }}>
+                <Box sx={{ width: "30%" }}>
+                    <Box
+                        component="form"
+                        onSubmit={handleSubmit}
+                        sx={{ display: "flex", gap: 1, alignItems: "center" }}
                     >
-                        Calculate Route
-                    </Button>
+                        <TextField
+                            label="Enter Location!"
+                            variant="outlined"
+                            size="small"
+                            value={text}
+                            onChange={(e) => setText(e.target.value)}
+                            required
+                        />
+                        <Button type="submit" variant="contained">
+                            Submit
+                        </Button>
+                    </Box>
+
+                    <Typography variant="h6" sx={{ mt: 1 }}>
+                        Input must be in the format "City, State"
+                    </Typography>
+
+                    <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
+                        {locations.map((location, index) => (
+                            <Paper key={index} elevation={2} sx={{ p: 2, borderRadius: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '90%' }}>
+                                <Typography>
+                                    {index + 1}. {location}
+                                </Typography>
+                                <Button type="button" variant="outlined" onClick={() => deleteLocation(index)}>
+                                    Delete
+                                </Button>
+                            </Paper>
+
+                        ))}
+                    </Box>
+
+                    <Box sx={{ mt: 2 }}>
+                        <Button type="button" variant="outlined" onClick={calculateRoute} disabled={locations.length < 2}>
+                            Calculate Route
+                        </Button>
+                    </Box>
+
+                    <Box sx={{ mt: 2 }}>
+                        <Typography>
+                            {error}
+                        </Typography>
+                    </Box>
                 </Box>
+
+                <Box sx={{flex: 1}}>
+                    {encodedPolyline && (
+                        <RouteMap encodedPolyline={encodedPolyline}/>
+                    )}
+                </Box>
+
+
             </Box>
         </main>
     );
