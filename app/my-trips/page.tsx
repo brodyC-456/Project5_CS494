@@ -5,8 +5,7 @@ import { Box, Typography, Paper, Button } from "@mui/material";
 import Navbar from "@/components/navbar";
 import { createClient } from "@/lib/supabase/client";
 import { Route } from "@/types/RouteType";
-import { create } from "domain";
-
+import Trips from "@/components/trips";
 
 
 export default function Home() {
@@ -27,41 +26,24 @@ export default function Home() {
         fetchRoutes();
     }, [])
 
+    async function deleteRoute(id: string) {
+        const supabase = createClient();
+
+        await supabase
+            .from("routes")
+            .delete()
+            .eq("id", id);
+
+
+        setRoutes((prevRoutes) =>
+            prevRoutes.filter((route) => route.id !== id)
+        );
+    }
+
     return (
         <main>
             <Navbar />
-
-            {routes.length === 0 ? (
-                <Typography>
-                    You have no saved trips.
-                </Typography>
-            ) :
-                (
-                    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                        {routes.map((route: Route) => (
-                            <Paper key={route.id} elevation={2} sx={{ p: 2 }}>
-                                <Typography variant='h6'>
-                                    {route.name}
-                                </Typography>
-                                <Typography>
-                                    {route.origin} -{'>'} {route.destination}
-                                </Typography>
-                                <Typography color="text.secondary">
-                                    {route.stops.length} stop(s)
-                                </Typography>
-                                <Typography color="text.secondary">
-                                    Created: {new Date(route.created_at).toLocaleDateString()}
-                                </Typography>
-                                <Button
-                                    variant="contained"
-                                    onClick={() => window.location.href = `/create-new?id=${route.id}`}
-                                >
-                                    View Route
-                                </Button>
-                            </Paper>
-                        ))}
-                    </Box>
-                )}
+            <Trips routes={routes} deleteRoute={deleteRoute} />
 
         </main>
     );
