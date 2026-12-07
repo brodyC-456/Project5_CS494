@@ -5,6 +5,8 @@ import { useState } from "react"
 import Navbar from "@/components/navbar"
 import { RouteResult } from "@/types/RouteResult"
 import RouteMap from "@/components/map"
+import { createClient } from "@/lib/supabase/client"
+import { create } from "domain"
 
 
 export default function Home() {
@@ -13,6 +15,8 @@ export default function Home() {
     const [text, setText] = useState<string>("")
     const [error, setError] = useState<string>("")
     const [encodedPolyline, setEncodedPolyline] = useState<string>("")
+    const [routeName, setRouteName] = useState<string>("")
+    const [saveMessage, setSaveMessage] = useState<string>("")
 
 
 
@@ -51,9 +55,35 @@ export default function Home() {
             setError("Google Maps couldn't find a route for those locations.");
             return;
         }
-        
+
         setEncodedPolyline(polyline)
         setError("Successfully Created Route.")
+    }
+
+    async function saveRoute() {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser()
+
+        const { error: saveError } = await supabase
+            .from("routes")
+            .insert({
+                user_id: user?.id,
+                name: routeName,
+                origin: locations[0],
+                destination: locations[locations.length - 1],
+                stops: locations.slice(1, -1),
+                encoded_polyline: encodedPolyline
+            })
+
+        if (saveError) {
+            console.error("Supabase save error:", saveError)
+            setSaveMessage("failed to save route!")
+            return
+        }
+
+        setSaveMessage("Route saved successfully.")
+        setRouteName("")
+
     }
 
     function deleteLocation(index: number) {
@@ -116,10 +146,33 @@ export default function Home() {
                     </Box>
                 </Box>
 
-                <Box sx={{flex: 1}}>
+                <Box sx={{ flex: 1 }}>
                     {encodedPolyline && (
-                        <RouteMap encodedPolyline={encodedPolyline}/>
+                        <>
+                            <RouteMap encodedPolyline={encodedPolyline} />
+                            <Box sx={{ mt: 2, display: "flex", gap: 1 }}>
+                                <TextField
+                                    label="Trip Name"
+                                    size="small"
+                                    value={routeName}
+                                    onChange={(e) => setRouteName(e.target.value)}
+                                />
+
+                                <Button
+                                    variant="contained"
+                                    onClick={saveRoute}
+                                    disabled={!routeName.trim()}
+                                >
+                                    Save Route
+                                </Button>
+
+                                <Typography sx={{ mt: 1 }}>
+                                    {saveMessage}
+                                </Typography>
+                            </Box>
+                        </>
                     )}
+
                 </Box>
 
 
