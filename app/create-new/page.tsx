@@ -1,15 +1,15 @@
 'use client'
 
 import { Box, Button, TextField, Typography, Paper } from "@mui/material"
-import { useState } from "react"
+import { useState, useEffect, Suspense } from "react"
 import Navbar from "@/components/navbar"
 import { RouteResult } from "@/types/RouteResult"
 import RouteMap from "@/components/map"
 import { createClient } from "@/lib/supabase/client"
-import { create } from "domain"
+import { useSearchParams } from "next/navigation"
 
 
-export default function Home() {
+function HomeContent() {
 
     const [locations, setLocations] = useState<string[]>([])
     const [text, setText] = useState<string>("")
@@ -18,7 +18,29 @@ export default function Home() {
     const [routeName, setRouteName] = useState<string>("")
     const [saveMessage, setSaveMessage] = useState<string>("")
 
+    const searchParams = useSearchParams()
+    const routeId = searchParams.get("id")
 
+
+    useEffect(() => {
+        if (!routeId) return
+
+        const fetchRoute = async () => {
+            const supabase = createClient()
+            const { data } = await supabase
+                .from("routes")
+                .select("*")
+                .eq("id", routeId)
+                .single()
+
+            setRouteName(data.name);
+            setLocations([data.origin, ...data.stops, data.destination]);
+            setEncodedPolyline(data.encoded_polyline);
+        }
+        
+        fetchRoute()
+
+    }, [routeId])
 
     const handleSubmit = (event: any) => {
         event.preventDefault();
@@ -28,8 +50,6 @@ export default function Home() {
     };
 
     const calculateRoute = async () => {
-
-
 
         const response = await fetch("/api/routes", {
             method: "POST",
@@ -178,5 +198,13 @@ export default function Home() {
 
             </Box>
         </main>
+    );
+}
+
+export default function Home() {
+    return (
+        <Suspense fallback={<Typography>Loading...</Typography>}>
+            <HomeContent />
+        </Suspense>
     );
 }
